@@ -269,12 +269,12 @@ public class AiAdvisorService {
         sb.append("- **Título da Página:** Mantenha entre 30 e 65 caracteres com as palavras-chave primárias no início.\n");
         sb.append("- **Meta Description:** Mantenha entre 70 e 160 caracteres com chamada para ação clara (CTA).\n");
         if (canonical == null || canonical.isBlank()) {
-            sb.append("- **Link Canonical Ausente:** Adicione `<link rel=\"canonical\" href=\"https://flavianapina.com.br/\" />` dentro de `<head>` para consolidar a autoridade de domínio e prevenir duplicação de páginas.\n");
+            sb.append("- **Link Canonical Ausente:** Adicione `<link rel=\"canonical\" href=\"https://seudominio.com.br/\" />` dentro de `<head>` para consolidar a autoridade de domínio e prevenir duplicação de páginas.\n");
         }
         sb.append("- **Hierarquia de Títulos:** Mantenha exatamente um título `<h1>` por página como tema principal.\n\n");
         sb.append("**Exemplo de Meta Tags Recomendado:**\n");
         sb.append("```html\n");
-        sb.append("<link rel=\"canonical\" href=\"https://flavianapina.com.br/\" />\n");
+        sb.append("<link rel=\"canonical\" href=\"https://seudominio.com.br/\" />\n");
         sb.append("<meta name=\"robots\" content=\"index, follow\" />\n");
         sb.append("<meta property=\"og:type\" content=\"website\" />\n");
         sb.append("```");

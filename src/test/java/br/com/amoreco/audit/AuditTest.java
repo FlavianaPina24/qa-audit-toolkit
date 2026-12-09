@@ -20,6 +20,7 @@ import org.junit.jupiter.api.TestMethodOrder;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -228,6 +229,14 @@ public class AuditTest extends BaseTest {
         // 7. Robots.txt e Sitemap.xml
         String baseUrl = targetUrl.replaceAll("/+$", "");
         try {
+            URI parsedUri = URI.create(targetUrl);
+            if (parsedUri.getScheme() != null && parsedUri.getHost() != null) {
+                baseUrl = parsedUri.getScheme() + "://" + parsedUri.getHost()
+                        + (parsedUri.getPort() > 0 ? ":" + parsedUri.getPort() : "");
+            }
+        } catch (Exception ignored) {
+        }
+        try {
             APIResponse robotsResp = getPage().request().get(baseUrl + "/robots.txt");
             adicionarLinhaTabela(seoReport, "Arquivo robots.txt", robotsResp.status() == 200 ? "✅ Encontrado" : "⚠️ HTTP " + robotsResp.status(),
                     "URL: " + baseUrl + "/robots.txt");
@@ -392,17 +401,30 @@ public class AuditTest extends BaseTest {
             Thread.currentThread().interrupt();
         }
 
-        // Suporte multiplataforma (Windows vs Linux CI) para evitar falso-positivo de antialiasing de fontes
         String os = System.getProperty("os.name", "").toLowerCase().contains("win") ? "win" : "linux";
-        String defaultBaseline = "auditoria-visual-" + os + ".png";
+        String hostSlug = "principal";
+        try {
+            String host = URI.create(targetUrl).getHost();
+            if (host != null && !host.isBlank()) {
+                hostSlug = host.toLowerCase().replaceAll("[^a-z0-9.-]", "_");
+            }
+        } catch (Exception ignored) {
+        }
 
-        Path winSpecificPath = Path.of(BASELINE_DIR, defaultBaseline);
+        String explicitBaseline = System.getProperty("baseline.name");
+        String defaultBaseline = hostSlug.contains("flavianapina.com.br")
+                ? "auditoria-visual-" + os + ".png"
+                : "auditoria-visual-" + hostSlug + "-" + os + ".png";
+
+        Path winSpecificPath = Path.of(BASELINE_DIR, "auditoria-visual-" + os + ".png");
         Path legacyPath = Path.of(BASELINE_DIR, "auditoria-visual-principal.png");
         String baselineFileName;
-        if (!Files.exists(winSpecificPath) && Files.exists(legacyPath) && "win".equals(os)) {
+        if (explicitBaseline != null && !explicitBaseline.isBlank()) {
+            baselineFileName = explicitBaseline.trim();
+        } else if (hostSlug.contains("flavianapina.com.br") && !Files.exists(winSpecificPath) && Files.exists(legacyPath) && "win".equals(os)) {
             baselineFileName = "auditoria-visual-principal.png";
         } else {
-            baselineFileName = System.getProperty("baseline.name", defaultBaseline);
+            baselineFileName = defaultBaseline;
         }
 
         boolean updateSnapshots = Boolean.parseBoolean(System.getProperty("update.snapshots", "false"));
