@@ -49,6 +49,8 @@ public class BaseTest {
     static TestWatcher watcher = new TestWatcher() {
         @Override
         public void testSuccessful(ExtensionContext context) {
+            System.out.println("[PILLAR OK] " + context.getDisplayName());
+            System.out.flush();
             if (getRelatorioTeste() != null) {
                 getRelatorioTeste().pass("Auditoria concluída com sucesso!");
             }
@@ -56,6 +58,8 @@ public class BaseTest {
 
         @Override
         public void testFailed(ExtensionContext context, Throwable cause) {
+            System.out.println("[PILLAR FAIL] " + context.getDisplayName() + " -> " + (cause != null ? cause.getMessage() : ""));
+            System.out.flush();
             if (getRelatorioTeste() != null) {
                 // Acessa a Page da thread atual de forma segura
                 Page currentPage = pageThread.get();
@@ -159,6 +163,8 @@ public class BaseTest {
     }
 
     protected void configurarTeste(TestInfo testInfo) {
+        System.out.println("[PILLAR] Executando " + testInfo.getDisplayName());
+        System.out.flush();
         String testName = testInfo.getDisplayName().replaceAll("[^a-zA-Z0-9_\\-]", "_");
         testNameThread.set(testName);
 
