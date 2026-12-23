@@ -105,7 +105,7 @@ public class AuditTest extends BaseTest {
     @DisplayName("CENÁRIO 2: Verificação Semântica Básica de Acessibilidade")
     public void verificarAcessibilidadeBasica() {
         String pageLanguage = getPage().getAttribute("html", "lang");
-        getRelatorioTeste().info("Idioma da página detectado: " + pageLanguage);
+        getRelatorioTeste().info("Idioma da página detectado: " + escapeHtml(pageLanguage));
 
         boolean hasMain = getPage().locator("main").count() > 0;
         if (!hasMain) {
@@ -124,7 +124,7 @@ public class AuditTest extends BaseTest {
     @DisplayName("CENÁRIO 3: Verificação Básica da Página Inicial")
     public void verificarPaginaInicial() {
         String pageTitle = getPage().title();
-        getRelatorioTeste().info("Título da página carregada: " + pageTitle);
+        getRelatorioTeste().info("Título da página carregada: " + escapeHtml(pageTitle));
 
         assertTrue(pageTitle != null && !pageTitle.isBlank(),
                 "O título da página não pode estar vazio.");

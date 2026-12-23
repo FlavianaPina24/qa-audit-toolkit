@@ -49,7 +49,7 @@ public class AiAdvisorService {
 
         try {
             String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                    + DEFAULT_MODEL + ":generateContent?key=" + apiKey;
+                    + DEFAULT_MODEL + ":generateContent";
 
             JsonObject textPart = new JsonObject();
             textPart.addProperty("text", prompt);
@@ -70,6 +70,7 @@ public class AiAdvisorService {
                     .uri(URI.create(endpoint))
                     .timeout(Duration.ofSeconds(20))
                     .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(requestBody)))
                     .build();
 

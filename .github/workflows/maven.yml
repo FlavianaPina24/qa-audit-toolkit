@@ -48,9 +48,9 @@ jobs:
 
       - name: Run QA Audit Tests
         env:
+          TARGET_URL: ${{ github.event.inputs.targetUrl || 'https://flavianapina.com.br' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          TARGET_URL="${{ github.event.inputs.targetUrl || 'https://flavianapina.com.br' }}"
           echo "Disparando auditoria automatizada para URL: $TARGET_URL"
           mvn -B test -Dvisual.threshold=0.25 -DtargetUrl="$TARGET_URL"
 
@@ -67,7 +67,7 @@ jobs:
           retention-days: 14
 
       - name: Prepare GitHub Pages directory
-        if: always() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
         run: |
           mkdir -p public
           if [ -f target/index.html ]; then
@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: Upload GitHub Pages artifact
-        if: always() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'public'
@@ -94,7 +94,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: audit
-    if: always() && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
